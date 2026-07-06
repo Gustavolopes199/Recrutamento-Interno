@@ -1,0 +1,14 @@
+.form-card {
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  label {
+    margin-top: 0.75rem;
+  }
+}
+
+.form-acoes {
+  margin-top: 1.25rem;
+}

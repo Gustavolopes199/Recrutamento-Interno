@@ -1,0 +1,40 @@
+<div class="page-header">
+  <h1>Minhas candidaturas</h1>
+</div>
+
+@if (erro()) {
+  <div class="alert-error" role="alert">{{ erro() }}</div>
+}
+
+@if (carregando()) {
+  <p class="estado-vazio">Carregando...</p>
+} @else if (candidaturas().length === 0) {
+  <p class="estado-vazio">
+    Você ainda não se candidatou a nenhuma vaga.
+    <a routerLink="/vagas">Ver vagas disponíveis</a>
+  </p>
+} @else {
+  <div class="lista">
+    @for (candidatura of candidaturas(); track candidatura.id) {
+      <article class="card">
+        <div class="card-topo">
+          <div>
+            <h2>{{ candidatura.vagaTitulo }}</h2>
+            <small class="meta">
+              Candidatura enviada em {{ candidatura.candidaturaEm | date: 'dd/MM/yyyy HH:mm' }}
+            </small>
+          </div>
+          <span class="status status-{{ candidatura.status.toLowerCase() }}">
+            {{ candidatura.status }}
+          </span>
+        </div>
+
+        @if (candidatura.feedback) {
+          <p class="feedback"><strong>Feedback do recrutador:</strong> {{ candidatura.feedback }}</p>
+        } @else if (candidatura.status === 'PENDENTE') {
+          <p class="aguardando">Aguardando avaliação do responsável pela vaga.</p>
+        }
+      </article>
+    }
+  </div>
+}

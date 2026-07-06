@@ -1,0 +1,61 @@
+<div class="page-header">
+  <h1>{{ editando ? 'Editar vaga' : 'Nova vaga' }}</h1>
+  <a routerLink="/vagas" class="btn btn-outline">Voltar</a>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="salvar()" class="card form-card">
+  <label for="titulo">Título</label>
+  <input id="titulo" type="text" formControlName="titulo" placeholder="Ex.: Desenvolvedor Java Pleno" />
+  @if (form.controls.titulo.touched && form.controls.titulo.invalid) {
+    <span class="field-error">Informe um título de até 150 caracteres.</span>
+  }
+  @if (errosCampos()['titulo']) {
+    <span class="field-error">{{ errosCampos()['titulo'] }}</span>
+  }
+
+  <label for="descricao">Descrição</label>
+  <textarea
+    id="descricao"
+    formControlName="descricao"
+    rows="4"
+    placeholder="Descreva as responsabilidades e o contexto da vaga"
+  ></textarea>
+  @if (form.controls.descricao.touched && form.controls.descricao.invalid) {
+    <span class="field-error">Informe a descrição.</span>
+  }
+  @if (errosCampos()['descricao']) {
+    <span class="field-error">{{ errosCampos()['descricao'] }}</span>
+  }
+
+  <label for="requisitos">Requisitos</label>
+  <textarea
+    id="requisitos"
+    formControlName="requisitos"
+    rows="3"
+    placeholder="Ex.: Java, Spring Boot, SQL, Git"
+  ></textarea>
+  @if (form.controls.requisitos.touched && form.controls.requisitos.invalid) {
+    <span class="field-error">Informe os requisitos.</span>
+  }
+  @if (errosCampos()['requisitos']) {
+    <span class="field-error">{{ errosCampos()['requisitos'] }}</span>
+  }
+
+  <label for="status">Status</label>
+  <select id="status" formControlName="status">
+    <option value="ATIVA">Ativa</option>
+    <option value="PAUSADA">Pausada</option>
+    <option value="INATIVA">Inativa</option>
+    <option value="FINALIZADA">Finalizada</option>
+  </select>
+
+  @if (erro()) {
+    <div class="alert-error" role="alert">{{ erro() }}</div>
+  }
+
+  <div class="form-acoes">
+    <button type="submit" class="btn btn-primary" [disabled]="carregando()">
+      {{ carregando() ? 'Salvando...' : 'Salvar' }}
+    </button>
+  </div>
+</form>

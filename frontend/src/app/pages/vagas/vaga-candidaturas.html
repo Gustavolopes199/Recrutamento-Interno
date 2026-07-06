@@ -1,0 +1,88 @@
+<div class="page-header">
+  <h1>Candidaturas — {{ vaga()?.titulo ?? '...' }}</h1>
+  <a routerLink="/vagas" class="btn btn-outline">Voltar</a>
+</div>
+
+<div class="filtros">
+  <label for="tempoMinimo">Tempo mínimo de empresa (meses)</label>
+  <input
+    id="tempoMinimo"
+    type="number"
+    min="0"
+    [(ngModel)]="tempoMinimo"
+    placeholder="Ex.: 12"
+  />
+  <button type="button" class="btn btn-primary btn-sm" (click)="carregar()">Filtrar</button>
+</div>
+
+@if (mensagem()) {
+  <div class="alert-success" role="status">{{ mensagem() }}</div>
+}
+@if (erro()) {
+  <div class="alert-error" role="alert">{{ erro() }}</div>
+}
+
+@if (carregando()) {
+  <p class="estado-vazio">Carregando candidaturas...</p>
+} @else if (candidaturas().length === 0) {
+  <p class="estado-vazio">Nenhuma candidatura encontrada para esta vaga.</p>
+} @else {
+  <div class="lista">
+    @for (candidatura of candidaturas(); track candidatura.id) {
+      <article class="card">
+        <div class="card-topo">
+          <div>
+            <h2>{{ candidatura.candidatoNome }}</h2>
+            <small class="meta">
+              Candidatou-se em {{ candidatura.candidaturaEm | date: 'dd/MM/yyyy HH:mm' }}
+              @if (candidatura.tempoEmpresaMeses != null) {
+                · {{ candidatura.tempoEmpresaMeses }} meses de empresa
+              }
+            </small>
+          </div>
+          <span class="status status-{{ candidatura.status.toLowerCase() }}">
+            {{ candidatura.status }}
+          </span>
+        </div>
+
+        @if (candidatura.feedback) {
+          <p class="feedback"><strong>Feedback:</strong> {{ candidatura.feedback }}</p>
+        }
+
+        @if (avaliandoId() === candidatura.id) {
+          <div class="avaliacao">
+            <label for="statusAvaliacao">Resultado</label>
+            <select id="statusAvaliacao" [(ngModel)]="statusAvaliacao">
+              <option value="ANALISE">Em análise</option>
+              <option value="APROVADO">Aprovado</option>
+              <option value="REPROVADO">Reprovado</option>
+            </select>
+
+            <label for="feedbackAvaliacao">Feedback ao candidato</label>
+            <textarea
+              id="feedbackAvaliacao"
+              rows="3"
+              [(ngModel)]="feedbackAvaliacao"
+              placeholder="Escreva um feedback (opcional)"
+            ></textarea>
+
+            <div class="avaliacao-acoes">
+              <button type="button" class="btn btn-primary btn-sm" (click)="confirmarAvaliacao(candidatura)">
+                Confirmar avaliação
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" (click)="cancelarAvaliacao()">
+                Cancelar
+              </button>
+            </div>
+          </div>
+        } @else {
+          <div class="acoes">
+            <button type="button" class="btn btn-outline btn-sm" (click)="abrirAvaliacao(candidatura)">
+              Avaliar
+            </button>
+          </div>
+        }
+      </article>
+    }
+  </div>
+}

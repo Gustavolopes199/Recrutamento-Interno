@@ -1,0 +1,38 @@
+<header class="navbar">
+  <div class="navbar-inner">
+    <a routerLink="/vagas" class="brand" (click)="fecharMenu()">Recrutamento Interno</a>
+
+    <button
+      class="menu-toggle"
+      type="button"
+      (click)="alternarMenu()"
+      aria-label="Abrir menu"
+      [attr.aria-expanded]="menuAberto()"
+    >
+      ☰
+    </button>
+
+    <nav class="nav-links" [class.aberto]="menuAberto()">
+      <a routerLink="/vagas" routerLinkActive="ativo" (click)="fecharMenu()">Vagas</a>
+      <a routerLink="/minhas-candidaturas" routerLinkActive="ativo" (click)="fecharMenu()">
+        Minhas candidaturas
+      </a>
+      <a routerLink="/notificacoes" routerLinkActive="ativo" class="sino" (click)="fecharMenu()">
+        Notificações
+        @if (notificacoes.naoLidas() > 0) {
+          <span class="badge">{{ notificacoes.naoLidas() }}</span>
+        }
+      </a>
+
+      <div class="usuario">
+        <span class="nome">{{ auth.usuario()?.nome }}</span>
+        <span class="role">{{ auth.usuario()?.role }}</span>
+        <button type="button" class="btn btn-outline btn-sm" (click)="sair()">Sair</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="conteudo">
+  <router-outlet />
+</main>

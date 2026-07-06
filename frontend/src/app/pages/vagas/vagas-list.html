@@ -1,0 +1,85 @@
+<div class="page-header">
+  <h1>Vagas internas</h1>
+  @if (auth.isAdmin()) {
+    <a routerLink="/vagas/nova" class="btn btn-primary">Nova vaga</a>
+  }
+</div>
+
+<div class="filtros">
+  <input
+    type="search"
+    placeholder="Buscar por título, descrição ou requisitos..."
+    [value]="busca()"
+    (input)="busca.set($any($event.target).value)"
+  />
+  <select [value]="filtroStatus()" (change)="aoMudarFiltro($any($event.target).value)">
+    <option value="">Todos os status</option>
+    <option value="ATIVA">Ativa</option>
+    <option value="PAUSADA">Pausada</option>
+    <option value="INATIVA">Inativa</option>
+    <option value="FINALIZADA">Finalizada</option>
+  </select>
+</div>
+
+@if (mensagem()) {
+  <div class="alert-success" role="status">{{ mensagem() }}</div>
+}
+@if (erro()) {
+  <div class="alert-error" role="alert">{{ erro() }}</div>
+}
+
+@if (carregando()) {
+  <p class="estado-vazio">Carregando vagas...</p>
+} @else if (vagasFiltradas().length === 0) {
+  <p class="estado-vazio">Nenhuma vaga encontrada.</p>
+} @else {
+  <div class="cards">
+    @for (vaga of vagasFiltradas(); track vaga.id) {
+      <article class="card">
+        <div class="card-topo">
+          <h2>{{ vaga.titulo }}</h2>
+          <span class="status status-{{ vaga.status.toLowerCase() }}">{{ vaga.status }}</span>
+        </div>
+
+        <p class="descricao">{{ vaga.descricao }}</p>
+
+        <div class="requisitos">
+          <strong>Requisitos:</strong> {{ vaga.requisitos }}
+        </div>
+
+        <div class="card-rodape">
+          <small class="meta">
+            @if (vaga.criadoEm) {
+              Publicada em {{ vaga.criadoEm | date: 'dd/MM/yyyy' }}
+            }
+            @if (vaga.criadoPor) {
+              por {{ vaga.criadoPor }}
+            }
+          </small>
+
+          <div class="acoes">
+            @if (auth.isAdmin()) {
+              <a [routerLink]="['/vagas', vaga.id, 'candidaturas']" class="btn btn-outline btn-sm">
+                Candidaturas
+              </a>
+              <a [routerLink]="['/vagas', vaga.id, 'editar']" class="btn btn-outline btn-sm">
+                Editar
+              </a>
+              <button type="button" class="btn btn-danger btn-sm" (click)="excluir(vaga)">
+                Excluir
+              </button>
+            } @else {
+              @if (jaCandidatado(vaga.id)) {
+                <span class="ja-candidatado">Candidatura enviada ✓</span>
+              } @else if (vaga.status === 'ATIVA') {
+                <button type="button" class="btn btn-primary btn-sm" (click)="candidatar(vaga)">
+                  Candidatar-se
+                </button>
+              }
+            }
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+}

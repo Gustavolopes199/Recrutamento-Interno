@@ -1,0 +1,32 @@
+<div class="page-header">
+  <h1>Notificações</h1>
+</div>
+
+@if (erro()) {
+  <div class="alert-error" role="alert">{{ erro() }}</div>
+}
+
+@if (carregando()) {
+  <p class="estado-vazio">Carregando...</p>
+} @else if (notificacoes().length === 0) {
+  <p class="estado-vazio">Você não tem notificações.</p>
+} @else {
+  <ul class="lista-notificacoes">
+    @for (notificacao of notificacoes(); track notificacao.id) {
+      <li
+        class="notificacao"
+        [class.nao-lida]="!notificacao.lida"
+        (click)="marcarComoLida(notificacao)"
+        [attr.title]="notificacao.lida ? null : 'Clique para marcar como lida'"
+      >
+        <div class="conteudo">
+          <p>{{ notificacao.mensagem }}</p>
+          <small>{{ notificacao.enviadaEm | date: 'dd/MM/yyyy HH:mm' }}</small>
+        </div>
+        @if (!notificacao.lida) {
+          <span class="marcador" aria-label="Não lida"></span>
+        }
+      </li>
+    }
+  </ul>
+}
